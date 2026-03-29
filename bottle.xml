@@ -1,0 +1,21 @@
+<mujoco model="bottle">
+  <!-- 仅资源与默认项；瓶身/关节体在 scene.xml 的 worldbody 中实例化，便于调整桌面位置 -->
+  <compiler angle="radian" meshdir="meshes" autolimits="true" balanceinertia="true"/>
+  <option gravity="0 0 -9.81" timestep="0.001"/>
+
+  <asset>
+    <mesh name="base" file="bottlebase.obj"/>
+    <mesh name="cap" file="bottlecap.obj"/>
+    <material name="bottle_red" rgba="0.9 0.3 0.3 1"/>
+    <material name="cap_white" rgba="0.9 0.9 0.9 1"/>
+    <material name="brake_gray" rgba="0.5 0.5 0.5 1"/>
+  </asset>
+
+  <default>
+    <geom condim="4" friction="1 0.1 0.01" solref="0.01 1" solimp="0.9 0.99 0.001"/>
+    <joint damping="0.02" armature="0.001"/>
+  </default>
+
+  <equality/>
+  <contact/>
+</mujoco>

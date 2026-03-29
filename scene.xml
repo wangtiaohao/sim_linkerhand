@@ -1,0 +1,52 @@
+<mujoco model="fr3_linkerhand_robot scene">
+  <include file="fr3_linkerhand.xml"/>
+  <include file="bottle.xml"/>
+  <statistic center="0.2 0 0.4" extent=".8"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="120" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+      markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- bottle pos 为世界系；cap 为其子体 pos="0 0 ~0.046"，故 cap 原点世界坐标约 (bottle_x, bottle_y, bottle_z+0.046)。
+         例：bottle 0.7 0 0.5 → cap ≈ (0.7, 0, 0.546)，并非整瓶写在 0.7 0 0.9。改瓶位只改此行 bottle pos。 -->
+    <body name="bottle" pos="0.7 0 0.5">
+      <inertial pos="0 0 0" mass="0.04936591590234769"
+        fullinertia="3.735113215757663e-05 3.735113215757663e-05 4.3208046499781216e-05 0 0 0"/>
+      <geom name="bottle_visual" type="mesh" mesh="base" material="bottle_red" contype="0" conaffinity="0" group="1"/>
+      <geom name="bottle_collision" type="mesh" mesh="base" group="3"/>
+
+      <body name="cap" pos="0 0 0.045934809319100635">
+        <joint name="cap_twist" type="hinge" axis="0 0 1" range="-6.28319 6.28319" actuatorfrcrange="-0.5 0.5"/>
+        <inertial pos="0 0 0" mass="0.012463529126881333"
+          fullinertia="4.315529158797394e-06 4.315529158797394e-06 6.914564289963484e-06 0 0 0"/>
+        <geom name="cap_visual" type="mesh" mesh="cap" material="cap_white" contype="0" conaffinity="0" group="1"/>
+        <geom name="cap_collision" type="mesh" mesh="cap" group="3"/>
+      </body>
+
+      <body name="brake" pos="0 0 0.05968073226140269">
+        <joint name="brake_slide" type="slide" axis="0 0 1" range="-0.02 0.02"/>
+        <inertial pos="0 0 0" mass="0.005" diaginertia="0.00018 0.00018 0.00018"/>
+        <geom name="brake_geom" type="box" size="0.01 0.01 0.0025" material="brake_gray"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <!-- 拧盖任务：瓶盖由接触驱动（无电机）；传感器便于 reward / 观测 -->
+  <sensor>
+    <jointpos name="cap_twist_angle" joint="cap_twist"/>
+    <jointvel name="cap_twist_vel" joint="cap_twist"/>
+  </sensor>
+</mujoco>
